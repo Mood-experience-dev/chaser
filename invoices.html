@@ -63,12 +63,6 @@
       color: #064e3b;
     }
 
-    .currency-code {
-      font-size: 12px;
-      color: #64748b;
-      margin-left: 5px;
-    }
-
     .status {
       display: inline-block;
       padding: 5px 10px;
@@ -86,6 +80,25 @@
     .paid {
       background: #d9fbe8;
       color: #087443;
+    }
+
+    .paid-btn {
+      display: block;
+      width: 100%;
+      margin-top: 15px;
+      padding: 12px;
+      border: none;
+      border-radius: 7px;
+      background: #064e3b;
+      color: white;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .paid-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     #message {
@@ -117,13 +130,14 @@
     collection,
     query,
     where,
-    getDocs
+    getDocs,
+    doc,
+    updateDoc
   } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
 
   const message = document.getElementById("message");
   const invoiceList = document.getElementById("invoiceList");
 
-  // Format currency using the correct international symbol
   function formatCurrency(amount, currency) {
     const code = currency || "USD";
 
@@ -137,93 +151,151 @@
     }
   }
 
+  async function markAsPaid(invoiceId, button, badge) {
+
+    const confirmed = confirm(
+      "Have you received the payment for this invoice?"
+    );
+
+    if (!confirmed) return;
+
+    button.disabled = true;
+    button.textContent = "Updating...";
+
+    try {
+
+      const invoiceRef = doc(db, "invoices", invoiceId);
+
+      await updateDoc(invoiceRef, {
+        status: "paid"
+      });
+
+      badge.className = "status paid";
+      badge.textContent = "paid";
+
+      button.remove();
+
+      message.textContent =
+        "Invoice successfully marked as paid.";
+
+    } catch (error) {
+
+      console.error("Payment update error:", error);
+
+      button.disabled = false;
+      button.textContent = "Mark as Paid";
+
+      alert(
+        "Unable to update invoice: " + error.message
+      );
+    }
+  }
+
+  async function loadInvoices(user) {
+
+    message.textContent = "Loading your invoices...";
+    invoiceList.innerHTML = "";
+
+    const invoiceQuery = query(
+      collection(db, "invoices"),
+      where("ownerUid", "==", user.uid)
+    );
+
+    const snapshot = await getDocs(invoiceQuery);
+
+    if (snapshot.empty) {
+      message.textContent = "You have no invoices yet.";
+      return;
+    }
+
+    const invoices = snapshot.docs.map(invoiceDoc => ({
+      id: invoiceDoc.id,
+      ...invoiceDoc.data()
+    }));
+
+    invoices.sort((a, b) =>
+      (b.createdAt?.seconds || 0) -
+      (a.createdAt?.seconds || 0)
+    );
+
+    message.textContent =
+      `${invoices.length} invoice(s) found.`;
+
+    invoices.forEach(invoice => {
+
+      const card = document.createElement("div");
+      card.className = "invoice";
+
+      const status = String(
+        invoice.status || "unpaid"
+      ).toLowerCase();
+
+      const safeStatus =
+        status === "paid" ? "paid" : "unpaid";
+
+      const title = document.createElement("h3");
+      title.textContent =
+        `Invoice ${invoice.invoiceNumber || ""}`;
+
+      const customer = document.createElement("p");
+      customer.textContent =
+        `Customer: ${invoice.customerName || "N/A"}`;
+
+      const email = document.createElement("p");
+      email.textContent =
+        `Email: ${invoice.customerEmail || "N/A"}`;
+
+      const amount = document.createElement("p");
+      amount.className = "amount";
+      amount.textContent = formatCurrency(
+        invoice.amount,
+        invoice.currency
+      );
+
+      const due = document.createElement("p");
+      due.textContent =
+        `Due Date: ${invoice.dueDate || "N/A"}`;
+
+      const badge = document.createElement("span");
+      badge.className = `status ${safeStatus}`;
+      badge.textContent = safeStatus;
+
+      card.append(
+        title,
+        customer,
+        email,
+        amount,
+        due,
+        badge
+      );
+
+      if (safeStatus === "unpaid") {
+
+        const button = document.createElement("button");
+        button.className = "paid-btn";
+        button.textContent = "Mark as Paid";
+
+        button.addEventListener("click", () => {
+          markAsPaid(invoice.id, button, badge);
+        });
+
+        card.appendChild(button);
+      }
+
+      invoiceList.appendChild(card);
+
+    });
+  }
+
   onAuthStateChanged(auth, async (user) => {
 
     if (!user) {
-      window.location.href = "login.html";
+      window.location.replace("login.html");
       return;
     }
 
     try {
-
-      const invoiceQuery = query(
-        collection(db, "invoices"),
-        where("ownerUid", "==", user.uid)
-      );
-
-      const snapshot = await getDocs(invoiceQuery);
-
-      invoiceList.innerHTML = "";
-
-      if (snapshot.empty) {
-        message.textContent = "You have no invoices yet.";
-        return;
-      }
-
-      const invoices = snapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data()
-      }));
-
-      invoices.sort((a, b) =>
-        (b.createdAt?.seconds || 0) -
-        (a.createdAt?.seconds || 0)
-      );
-
-      message.textContent =
-        `${invoices.length} invoice(s) found.`;
-
-      invoices.forEach(invoice => {
-
-        const card = document.createElement("div");
-        card.className = "invoice";
-
-        const status = String(
-          invoice.status || "unpaid"
-        ).toLowerCase();
-
-        const safeStatus =
-          status === "paid" ? "paid" : "unpaid";
-
-        const title = document.createElement("h3");
-        title.textContent =
-          `Invoice ${invoice.invoiceNumber || ""}`;
-
-        const customer = document.createElement("p");
-        customer.textContent =
-          `Customer: ${invoice.customerName || "N/A"}`;
-
-        const email = document.createElement("p");
-        email.textContent =
-          `Email: ${invoice.customerEmail || "N/A"}`;
-
-        const amount = document.createElement("p");
-        amount.className = "amount";
-        amount.textContent = formatCurrency(
-          invoice.amount,
-          invoice.currency
-        );
-
-        const due = document.createElement("p");
-        due.textContent =
-          `Due Date: ${invoice.dueDate || "N/A"}`;
-
-        const badge = document.createElement("span");
-        badge.className = `status ${safeStatus}`;
-        badge.textContent = safeStatus;
-
-        card.append(
-          title,
-          customer,
-          email,
-          amount,
-          due,
-          badge
-        );
-
-        invoiceList.appendChild(card);
-
-      });
+      await loadInvoices(user);
 
     } catch (error) {
 
@@ -231,7 +303,6 @@
 
       message.textContent =
         "Unable to load invoices: " + error.message;
-
     }
 
   });
