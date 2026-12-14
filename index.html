@@ -2,7 +2,6 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-  <meta name="google-site-verification" content="O-j0BRicAmjM-05m3S8_rpHnFw-RkfItoEwXzwQC16E" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Chaser – Get paid on time without the awkward emails</title>
 <meta name="claude:search" content="Landing page for Chaser, a small web app that automatically sends polite follow-up emails for late invoices so freelancers and small studios get paid on time. Includes an interactive reminder preview, how it works, a single flat price and an FAQ. Similar to invoice reminder and accounts receivable tools.">
@@ -127,6 +126,42 @@ footer{padding:36px 0 44px;border-top:1.5px solid var(--line);color:var(--muted)
   .badge{transition:background .25s,color .25s}
   .steps-bar i{transition:background .25s}
 }
+  
+/* Footer layout fix */
+footer {
+  display: block;
+  padding: 35px 7%;
+}
+
+footer .footer-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+footer nav.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  width: 100%;
+}
+
+footer nav.footer-links a {
+  margin: 0;
+  white-space: nowrap;
+}
+
+footer .footer-content > a {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  footer nav.footer-links {
+    gap: 14px 18px;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -247,10 +282,27 @@ footer{padding:36px 0 44px;border-top:1.5px solid var(--line);color:var(--muted)
   <p class="thanks" id="thanks" role="status"></p>
 </section>
 
+
 <footer>
-  <span>© 2026 Chaser. Made for people who’d rather be working.</span>
-  <span>hello@chaser.example</span>
+  <div class="footer-content">
+    <span>© 2026 Chaser. All rights reserved.</span>
+
+    <nav class="footer-links">
+      <a href="about.html">About</a>
+      <a href="blog.html">Resources</a>
+      <a href="contact.html">Contact</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Service</a>
+    </nav>
+
+    <a href="mailto:moodexperiencedev@gmail.com">
+      moodexperiencedev@gmail.com
+    </a>
+
+    <span>Made for people who’d rather be working.</span>
+  </div>
 </footer>
+
 </div>
 
 <script>
