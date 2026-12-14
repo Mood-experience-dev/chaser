@@ -1,0 +1,175 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Invoices - Chaser</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: Arial, sans-serif;
+      background: #f4f7f5;
+      color: #172b24;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 25px;
+    }
+
+    h1 { margin: 0; color: #064e3b; }
+
+    a, button {
+      background: #064e3b;
+      color: white;
+      padding: 11px 16px;
+      border: 0;
+      border-radius: 7px;
+      text-decoration: none;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .invoice-list {
+      display: grid;
+      gap: 15px;
+    }
+
+    .invoice {
+      background: white;
+      padding: 18px;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px #0000000d;
+    }
+
+    .invoice h3 {
+      margin: 0 0 10px;
+      color: #064e3b;
+    }
+
+    .invoice p { margin: 8px 0; }
+
+    .status {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+      text-transform: uppercase;
+    }
+
+    .unpaid { background: #fff0d5; color: #9a5b00; }
+    .paid { background: #d9fbe8; color: #087443; }
+
+    #message {
+      margin: 20px 0;
+      color: #555;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>My Invoices</h1>
+    <a href="dashboard.html">Back to Dashboard</a>
+  </header>
+
+  <div id="message">Loading your invoices...</div>
+  <div class="invoice-list" id="invoiceList"></div>
+
+  <script type="module">
+    import { auth, db } from "./firebase.js";
+
+    import {
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+
+    import {
+      collection,
+      query,
+      where,
+      getDocs
+    } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+
+    const message = document.getElementById("message");
+    const invoiceList = document.getElementById("invoiceList");
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        window.location.href = "login.html";
+        return;
+      }
+
+      try {
+        const invoiceQuery = query(
+          collection(db, "invoices"),
+          where("ownerUid", "==", user.uid)
+        );
+
+        const snapshot = await getDocs(invoiceQuery);
+
+        invoiceList.innerHTML = "";
+
+        if (snapshot.empty) {
+          message.textContent = "You have no invoices yet.";
+          return;
+        }
+
+        const invoices = snapshot.docs.map(doc => ({
+          id: doc.id,
+          ...doc.data()
+        }));
+
+        invoices.sort((a, b) =>
+          (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)
+        );
+
+        message.textContent = `${invoices.length} invoice(s) found.`;
+
+        invoices.forEach(invoice => {
+          const card = document.createElement("div");
+          card.className = "invoice";
+
+          const status = String(invoice.status || "unpaid").toLowerCase();
+          const safeStatus = status === "paid" ? "paid" : "unpaid";
+
+          const title = document.createElement("h3");
+          title.textContent = `Invoice ${invoice.invoiceNumber || ""}`;
+
+          const customer = document.createElement("p");
+          customer.textContent = `Customer: ${invoice.customerName || "N/A"}`;
+
+          const email = document.createElement("p");
+          email.textContent = `Email: ${invoice.customerEmail || "N/A"}`;
+
+          const amount = document.createElement("p");
+          amount.textContent = `Amount: ${invoice.currency || "USD"} ${Number(invoice.amount || 0).toFixed(2)}`;
+
+          const due = document.createElement("p");
+          due.textContent = `Due Date: ${invoice.dueDate || "N/A"}`;
+
+          const badge = document.createElement("span");
+          badge.className = `status ${safeStatus}`;
+          badge.textContent = safeStatus;
+
+          card.append(title, customer, email, amount, due, badge);
+          invoiceList.appendChild(card);
+        });
+
+      } catch (error) {
+        console.error(error);
+        message.textContent = "Unable to load invoices: " + error.message;
+      }
+    });
+  </script>
+
+</body>
+</html>
