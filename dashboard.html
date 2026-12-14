@@ -1,0 +1,219 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#064e3b">
+  <title>Dashboard | Chaser</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #f4f7f5;
+      color: #1e293b;
+    }
+
+    header {
+      background: #064e3b;
+      color: white;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    header h2 {
+      font-size: 22px;
+    }
+
+    #logoutBtn {
+      background: white;
+      color: #064e3b;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 7px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    main {
+      max-width: 1100px;
+      margin: auto;
+      padding: 25px 18px;
+    }
+
+    .welcome {
+      margin-bottom: 25px;
+    }
+
+    .welcome h1 {
+      font-size: 25px;
+      margin-bottom: 8px;
+    }
+
+    .welcome p {
+      color: #64748b;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 15px;
+    }
+
+    .card {
+      background: white;
+      padding: 22px;
+      border-radius: 12px;
+      box-shadow: 0 3px 15px rgba(0,0,0,.04);
+    }
+
+    .card p {
+      color: #64748b;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+
+    .card h2 {
+      color: #064e3b;
+      font-size: 27px;
+    }
+
+    .section {
+      margin-top: 25px;
+      background: white;
+      padding: 22px;
+      border-radius: 12px;
+    }
+
+    .section h2 {
+      margin-bottom: 10px;
+    }
+
+    .section p {
+      color: #64748b;
+      line-height: 1.6;
+    }
+
+    #status {
+      margin-top: 15px;
+      color: #64748b;
+      font-size: 13px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h2>Chaser</h2>
+    <button id="logoutBtn">Log Out</button>
+  </header>
+
+  <main>
+
+    <div class="welcome">
+      <h1>Welcome, <span id="ownerName">User</span>!</h1>
+      <p>Here's an overview of your invoice collection.</p>
+    </div>
+
+    <div class="stats">
+
+      <div class="card">
+        <p>Total Invoices</p>
+        <h2 id="totalInvoices">0</h2>
+      </div>
+
+      <div class="card">
+        <p>Paid Invoices</p>
+        <h2 id="paidInvoices">0</h2>
+      </div>
+
+      <div class="card">
+        <p>Unpaid Invoices</p>
+        <h2 id="unpaidInvoices">0</h2>
+      </div>
+
+      <div class="card">
+        <p>Outstanding Balance</p>
+        <h2 id="outstandingBalance">$0.00</h2>
+      </div>
+
+    </div>
+
+    <div class="section">
+      <h2>Your Workspace</h2>
+      <p>
+        Your Chaser workspace is ready. Invoice management
+        and automated reminders will appear here as we build
+        the next features.
+      </p>
+
+      <p id="status">Loading your account...</p>
+    </div>
+
+  </main>
+
+  <script type="module">
+    import { auth, db } from "./firebase.js";
+
+    import {
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+
+    import {
+      doc,
+      getDoc
+    } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+
+    const ownerName = document.getElementById("ownerName");
+    const status = document.getElementById("status");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    onAuthStateChanged(auth, async (user) => {
+
+      if (!user) {
+        window.location.replace("login.html");
+        return;
+      }
+
+      try {
+        const userRef = doc(db, "users", user.uid);
+        const userSnap = await getDoc(userRef);
+
+        if (userSnap.exists()) {
+          ownerName.textContent =
+            userSnap.data().name || user.displayName || "User";
+        } else {
+          ownerName.textContent = user.displayName || "User";
+        }
+
+        status.textContent = "Your account is connected successfully.";
+
+      } catch (error) {
+        status.textContent = "Could not load account details.";
+        console.error(error);
+      }
+    });
+
+    logoutBtn.addEventListener("click", async () => {
+      try {
+        await signOut(auth);
+        window.location.replace("login.html");
+      } catch (error) {
+        alert("Logout failed. Please try again.");
+      }
+    });
+  </script>
+
+</body>
+</html>
