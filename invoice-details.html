@@ -154,6 +154,7 @@
     const invoiceId = params.get("id");
 
     let currentInvoice = null;
+    let userIsPremium = false;
 
     function formatCurrency(amount, currency) {
       const code = currency || "USD";
@@ -184,6 +185,12 @@
         window.location.href = "login.html";
         return;
       }
+      // Check user's Premium plan
+const userRef = doc(db, "users", user.uid);
+const userSnap = await getDoc(userRef);
+
+userIsPremium = userSnap.exists() &&
+  userSnap.data().plan === "premium";
 
       if (!invoiceId) {
         invoiceContent.textContent = "Invoice ID is missing.";
@@ -259,7 +266,13 @@
         `;
 
         downloadBtn.hidden = false;
-        downloadBtn.disabled = false;
+downloadBtn.disabled = false;
+
+if (userIsPremium) {
+  downloadBtn.textContent = "Download Invoice as PDF";
+} else {
+  downloadBtn.textContent = "✦ Upgrade to Premium";
+}
 
       } catch (error) {
 
@@ -274,7 +287,10 @@
 
     // Generate and download PDF
     downloadBtn.addEventListener("click", () => {
-
+     if (!userIsPremium) {
+  window.location.href = "premium.html";
+  return;
+     }
       if (!currentInvoice) return;
 
       if (!window.jspdf) {
