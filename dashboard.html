@@ -132,10 +132,24 @@
 
   <main>
 
-    <div class="welcome">
-      <h1>Welcome, <span id="ownerName">User</span>!</h1>
-      <p>Here's an overview of your invoice collection.</p>
-    </div>
+    
+<div class="welcome">
+  <h1>Welcome, <span id="ownerName">User</span>!</h1>
+  <p>Here's an overview of your invoice collection.</p>
+
+  <div id="planBadge" style="
+    display:inline-block;
+    margin-top:12px;
+    padding:8px 14px;
+    background:#e0f2fe;
+    color:#075985;
+    border-radius:20px;
+    font-size:13px;
+    font-weight:bold;">
+    FREE PLAN
+  </div>
+</div>
+    
 
     <div class="stats">
 
@@ -206,6 +220,7 @@
     } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
 
     const ownerName = document.getElementById("ownerName");
+    const planBadge = document.getElementById("planBadge");
     const status = document.getElementById("status");
     const logoutBtn = document.getElementById("logoutBtn");
 
@@ -227,27 +242,41 @@
       }
     }
 
-    async function loadDashboard(user) {
-      // Load user details
-      const userRef = doc(db, "users", user.uid);
-      const userSnap = await getDoc(userRef);
+    
+async function loadDashboard(user) {
+  // Load user details
+  const userRef = doc(db, "users", user.uid);
+  const userSnap = await getDoc(userRef);
 
-      if (userSnap.exists()) {
-        ownerName.textContent =
-          userSnap.data().name || user.displayName || "User";
-      } else {
-        ownerName.textContent = user.displayName || "User";
-      }
+  const userData = userSnap.exists()
+    ? userSnap.data()
+    : {};
 
-      // Get only this user's invoices
-      const invoicesRef = collection(db, "invoices");
+  ownerName.textContent =
+    userData.name || user.displayName || "User";
 
-      const invoicesQuery = query(
-        invoicesRef,
-        where("ownerUid", "==", user.uid)
-      );
+  // Check Premium status
+  const isPremium = userData.plan === "premium";
 
-      const snapshot = await getDocs(invoicesQuery);
+  if (isPremium) {
+    planBadge.textContent = "✦ PREMIUM PLAN";
+    planBadge.style.background = "#dcfce7";
+    planBadge.style.color = "#166534";
+  } else {
+    planBadge.textContent = "FREE PLAN";
+    planBadge.style.background = "#e0f2fe";
+    planBadge.style.color = "#075985";
+  }
+
+  // Get only this user's invoices
+  const invoicesRef = collection(db, "invoices");
+
+  const invoicesQuery = query(
+    invoicesRef,
+    where("ownerUid", "==", user.uid)
+  );
+
+  const snapshot = await getDocs(invoicesQuery);
 
       let total = 0;
       let paid = 0;
