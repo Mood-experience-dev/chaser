@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#064e3b">
   <title>Invoice Details | Chaser</title>
+
   <style>
     * {
       box-sizing: border-box;
@@ -75,35 +76,84 @@
       font-weight: bold;
     }
 
+    .download-btn {
+      display: block;
+      width: 100%;
+      margin-top: 25px;
+      padding: 15px;
+      border: none;
+      border-radius: 9px;
+      background: #064e3b;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .download-btn:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
+
     #message {
       margin-top: 18px;
       color: #b91c1c;
+      line-height: 1.5;
     }
   </style>
 </head>
+
 <body>
 
   <div class="container">
-    <a href="invoices.html" class="back">← Back to Invoices</a>
+
+    <a href="invoices.html" class="back">
+      ← Back to Invoices
+    </a>
 
     <h2>Invoice Details</h2>
 
     <div id="invoiceContent">Loading invoice...</div>
+
+    <button id="downloadBtn" class="download-btn" hidden disabled>
+      Download Invoice as PDF
+    </button>
+
     <p id="message"></p>
+
   </div>
 
+  <!-- PDF Generator Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
+
   <script type="module">
+
     import { auth, db } from "./firebase.js";
-    import { onAuthStateChanged } from
-      "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
-    import { doc, getDoc } from
-      "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
 
-    const invoiceContent = document.getElementById("invoiceContent");
-    const message = document.getElementById("message");
+    import {
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
 
-    const params = new URLSearchParams(window.location.search);
+    import {
+      doc,
+      getDoc
+    } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+
+    const invoiceContent =
+      document.getElementById("invoiceContent");
+
+    const message =
+      document.getElementById("message");
+
+    const downloadBtn =
+      document.getElementById("downloadBtn");
+
+    const params =
+      new URLSearchParams(window.location.search);
+
     const invoiceId = params.get("id");
+
+    let currentInvoice = null;
 
     function formatCurrency(amount, currency) {
       const code = currency || "USD";
@@ -118,7 +168,18 @@
       }
     }
 
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      })[char]);
+    }
+
     onAuthStateChanged(auth, async (user) => {
+
       if (!user) {
         window.location.href = "login.html";
         return;
@@ -130,6 +191,7 @@
       }
 
       try {
+
         const invoiceRef = doc(db, "invoices", invoiceId);
         const invoiceSnap = await getDoc(invoiceRef);
 
@@ -141,11 +203,16 @@
         const invoice = invoiceSnap.data();
 
         if (invoice.ownerUid !== user.uid) {
-          invoiceContent.textContent = "You do not have permission to view this invoice.";
+          invoiceContent.textContent =
+            "You do not have permission to view this invoice.";
           return;
         }
 
-        const status = String(invoice.status || "unpaid").toLowerCase();
+        currentInvoice = invoice;
+
+        const status = String(
+          invoice.status || "unpaid"
+        ).toLowerCase();
 
         invoiceContent.innerHTML = `
           <div class="detail">
@@ -191,21 +258,227 @@
           </div>
         `;
 
+        downloadBtn.hidden = false;
+        downloadBtn.disabled = false;
+
       } catch (error) {
+
         console.error(error);
-        message.textContent = "Unable to load invoice. Please try again.";
+
+        message.textContent =
+          "Unable to load invoice. Please try again.";
+
       }
+
     });
 
-    function escapeHTML(value) {
-      return String(value ?? "").replace(/[&<>"']/g, (char) => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#039;"
-      })[char]);
-    }
+    // Generate and download PDF
+    downloadBtn.addEventListener("click", () => {
+
+      if (!currentInvoice) return;
+
+      if (!window.jspdf) {
+        message.textContent =
+          "PDF library could not load. Please check your internet connection.";
+        return;
+      }
+
+      try {
+
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF();
+
+        const invoice = currentInvoice;
+
+        const pageWidth =
+          pdf.internal.pageSize.getWidth();
+
+        const margin = 20;
+        let y = 25;
+
+        // Header
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(25);
+        pdf.setTextColor(6, 78, 59);
+        pdf.text("CHASER", margin, y);
+
+        y += 12;
+
+        pdf.setFontSize(11);
+        pdf.setTextColor(100, 116, 139);
+        pdf.text("INVOICE", margin, y);
+
+        y += 15;
+
+        // Divider
+        pdf.setDrawColor(6, 78, 59);
+        pdf.line(margin, y, pageWidth - margin, y);
+
+        y += 15;
+
+        // Invoice information
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(12);
+        pdf.setTextColor(31, 41, 55);
+        pdf.text("Invoice Information", margin, y);
+
+        y += 10;
+
+        pdf.setFont("helvetica", "normal");
+        pdf.setFontSize(10);
+
+        const fields = [
+          ["Invoice Number", invoice.invoiceNumber || "N/A"],
+          ["Issue Date", invoice.issueDate || "N/A"],
+          ["Due Date", invoice.dueDate || "N/A"],
+          ["Payment Status", invoice.status || "unpaid"]
+        ];
+
+        fields.forEach(([label, value]) => {
+          pdf.setFont("helvetica", "bold");
+          pdf.text(label + ":", margin, y);
+
+          pdf.setFont("helvetica", "normal");
+          pdf.text(String(value), margin + 42, y);
+
+          y += 9;
+        });
+
+        y += 7;
+
+        // Customer details
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(12);
+        pdf.text("Bill To", margin, y);
+
+        y += 10;
+
+        pdf.setFont("helvetica", "normal");
+        pdf.setFontSize(10);
+
+        pdf.text(
+          "Customer: " + String(invoice.customerName || "N/A"),
+          margin,
+          y
+        );
+
+        y += 8;
+
+        pdf.text(
+          "Email: " + String(invoice.customerEmail || "N/A"),
+          margin,
+          y
+        );
+
+        y += 17;
+
+        // Amount section
+        pdf.setFillColor(240, 253, 244);
+        pdf.roundedRect(
+          margin,
+          y,
+          pageWidth - margin * 2,
+          28,
+          3,
+          3,
+          "F"
+        );
+
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(11);
+        pdf.setTextColor(6, 78, 59);
+        pdf.text("TOTAL AMOUNT", margin + 7, y + 11);
+
+        pdf.setFontSize(17);
+        pdf.text(
+          formatCurrency(invoice.amount, invoice.currency),
+          pageWidth - margin - 7,
+          y + 20,
+          { align: "right" }
+        );
+
+        y += 43;
+
+        // Description
+        pdf.setFontSize(12);
+        pdf.setTextColor(31, 41, 55);
+        pdf.text("Description", margin, y);
+
+        y += 9;
+
+        pdf.setFont("helvetica", "normal");
+        pdf.setFontSize(10);
+
+        const description = pdf.splitTextToSize(
+          String(invoice.description || "No description provided"),
+          pageWidth - margin * 2
+        );
+
+        description.forEach(line => {
+          if (y > 265) {
+            pdf.addPage();
+            y = 25;
+          }
+
+          pdf.text(line, margin, y);
+          y += 6;
+        });
+
+        // Footer
+        if (y > 270) {
+          pdf.addPage();
+          y = 25;
+        }
+
+        y += 18;
+
+        pdf.setDrawColor(220, 226, 222);
+        pdf.line(margin, y, pageWidth - margin, y);
+
+        y += 10;
+
+        pdf.setFontSize(9);
+        pdf.setTextColor(100, 116, 139);
+
+        pdf.text(
+          "Thank you for your business!",
+          pageWidth / 2,
+          y,
+          { align: "center" }
+        );
+
+        pdf.text(
+          "Generated with Chaser",
+          pageWidth / 2,
+          y + 7,
+          { align: "center" }
+        );
+
+        // Download
+        const filename =
+          "Chaser-" +
+          String(invoice.invoiceNumber || "Invoice")
+            .replace(/[^a-zA-Z0-9_-]/g, "_") +
+          ".pdf";
+
+        pdf.save(filename);
+
+        message.style.color = "#087443";
+        message.textContent =
+          "Your invoice PDF has been generated successfully!";
+
+      } catch (error) {
+
+        console.error("PDF error:", error);
+
+        message.style.color = "#b91c1c";
+        message.textContent =
+          "Unable to generate PDF. Please try again.";
+
+      }
+
+    });
+
   </script>
 
 </body>
