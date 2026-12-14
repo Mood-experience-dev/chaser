@@ -186,11 +186,23 @@
         return;
       }
       // Check user's Premium plan
-const userRef = doc(db, "users", user.uid);
-const userSnap = await getDoc(userRef);
+try {
+  const userRef = doc(db, "users", user.uid);
+  const userSnap = await getDoc(userRef);
 
-userIsPremium = userSnap.exists() &&
-  userSnap.data().plan === "premium";
+  const plan = userSnap.exists()
+    ? String(userSnap.data().plan || "").trim().toLowerCase()
+    : "free";
+
+  userIsPremium = plan === "premium";
+
+  console.log("Chaser user plan:", plan);
+  console.log("Premium access:", userIsPremium);
+
+} catch (error) {
+  console.error("Premium check failed:", error);
+  userIsPremium = false;
+}
 
       if (!invoiceId) {
         invoiceContent.textContent = "Invoice ID is missing.";
