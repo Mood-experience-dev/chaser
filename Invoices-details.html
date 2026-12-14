@@ -1,0 +1,212 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#064e3b">
+  <title>Invoice Details | Chaser</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #f3f7f5;
+      color: #1f2937;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 650px;
+      margin: 30px auto;
+      background: white;
+      padding: 25px;
+      border-radius: 14px;
+      box-shadow: 0 4px 18px rgba(0,0,0,.06);
+    }
+
+    h2 {
+      color: #064e3b;
+      margin-bottom: 20px;
+    }
+
+    .detail {
+      padding: 14px 0;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .detail strong {
+      display: block;
+      color: #64748b;
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+
+    .detail span {
+      font-size: 16px;
+      overflow-wrap: anywhere;
+    }
+
+    .status {
+      display: inline-block;
+      padding: 7px 13px;
+      border-radius: 20px;
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 13px;
+      font-weight: bold;
+      text-transform: capitalize;
+    }
+
+    .status.paid {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .back {
+      display: inline-block;
+      margin-bottom: 20px;
+      color: #064e3b;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    #message {
+      margin-top: 18px;
+      color: #b91c1c;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <a href="invoices.html" class="back">← Back to Invoices</a>
+
+    <h2>Invoice Details</h2>
+
+    <div id="invoiceContent">Loading invoice...</div>
+    <p id="message"></p>
+  </div>
+
+  <script type="module">
+    import { auth, db } from "./firebase.js";
+    import { onAuthStateChanged } from
+      "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+    import { doc, getDoc } from
+      "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+
+    const invoiceContent = document.getElementById("invoiceContent");
+    const message = document.getElementById("message");
+
+    const params = new URLSearchParams(window.location.search);
+    const invoiceId = params.get("id");
+
+    function formatCurrency(amount, currency) {
+      const code = currency || "USD";
+
+      try {
+        return new Intl.NumberFormat("en", {
+          style: "currency",
+          currency: code
+        }).format(Number(amount || 0));
+      } catch (error) {
+        return `${code} ${Number(amount || 0).toFixed(2)}`;
+      }
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        window.location.href = "login.html";
+        return;
+      }
+
+      if (!invoiceId) {
+        invoiceContent.textContent = "Invoice ID is missing.";
+        return;
+      }
+
+      try {
+        const invoiceRef = doc(db, "invoices", invoiceId);
+        const invoiceSnap = await getDoc(invoiceRef);
+
+        if (!invoiceSnap.exists()) {
+          invoiceContent.textContent = "Invoice not found.";
+          return;
+        }
+
+        const invoice = invoiceSnap.data();
+
+        if (invoice.ownerUid !== user.uid) {
+          invoiceContent.textContent = "You do not have permission to view this invoice.";
+          return;
+        }
+
+        const status = String(invoice.status || "unpaid").toLowerCase();
+
+        invoiceContent.innerHTML = `
+          <div class="detail">
+            <strong>Invoice Number</strong>
+            <span>${escapeHTML(invoice.invoiceNumber)}</span>
+          </div>
+
+          <div class="detail">
+            <strong>Customer Name</strong>
+            <span>${escapeHTML(invoice.customerName)}</span>
+          </div>
+
+          <div class="detail">
+            <strong>Customer Email</strong>
+            <span>${escapeHTML(invoice.customerEmail)}</span>
+          </div>
+
+          <div class="detail">
+            <strong>Amount</strong>
+            <span>${formatCurrency(invoice.amount, invoice.currency)}</span>
+          </div>
+
+          <div class="detail">
+            <strong>Issue Date</strong>
+            <span>${escapeHTML(invoice.issueDate)}</span>
+          </div>
+
+          <div class="detail">
+            <strong>Due Date</strong>
+            <span>${escapeHTML(invoice.dueDate)}</span>
+          </div>
+
+          <div class="detail">
+            <strong>Description</strong>
+            <span>${escapeHTML(invoice.description || "No description provided")}</span>
+          </div>
+
+          <div class="detail">
+            <strong>Payment Status</strong>
+            <span class="status ${status === "paid" ? "paid" : ""}">
+              ${escapeHTML(status)}
+            </span>
+          </div>
+        `;
+
+      } catch (error) {
+        console.error(error);
+        message.textContent = "Unable to load invoice. Please try again.";
+      }
+    });
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      })[char]);
+    }
+  </script>
+
+</body>
+</html>
