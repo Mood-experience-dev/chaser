@@ -10,7 +10,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyBXY4D4xPNDrvhk3Ugy1XqHTgYuTu8LYbEo",
+  apiKey: "AIzaSyBXYD4xPNDrvhk3Ugy1XqHTgYuTu8LYbEo",
   authDomain: "chaser-app-ab40f.firebaseapp.com",
   projectId: "chaser-app-ab40f",
   storageBucket: "chaser-app-ab40f.firebasestorage.app",
