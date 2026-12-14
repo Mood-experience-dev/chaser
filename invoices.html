@@ -234,8 +234,22 @@
         status === "paid" ? "paid" : "unpaid";
 
       const title = document.createElement("h3");
-      title.textContent =
-        `Invoice ${invoice.invoiceNumber || ""}`;
+
+const detailsLink = document.createElement("a");
+detailsLink.href =
+  `invoice-details.html?id=${encodeURIComponent(invoice.id)}`;
+
+detailsLink.textContent =
+  `Invoice ${invoice.invoiceNumber || ""}`;
+
+detailsLink.style.background = "transparent";
+detailsLink.style.color = "#064e3b";
+detailsLink.style.padding = "0";
+detailsLink.style.fontSize = "18px";
+detailsLink.style.fontWeight = "bold";
+detailsLink.style.textDecoration = "underline";
+
+title.appendChild(detailsLink);
 
       const customer = document.createElement("p");
       customer.textContent =
