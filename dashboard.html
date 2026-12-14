@@ -1,9 +1,13 @@
-<!DOCTYPE html><html lang="en">
+
+<!DOCTYPE html>
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#064e3b">
-  <title>Dashboard | Chaser</title>  <style>
+  <title>Dashboard | Chaser</title>
+
+  <style>
     * {
       box-sizing: border-box;
       margin: 0;
@@ -64,6 +68,17 @@
     .card p { font-size: 14px; margin-bottom: 12px; }
     .card h2 { color: #064e3b; font-size: 27px; }
 
+    #outstandingBalance {
+      font-size: 17px;
+      line-height: 1.7;
+      overflow-wrap: anywhere;
+    }
+
+    .balance-line {
+      display: block;
+      margin-bottom: 4px;
+    }
+
     .section {
       margin-top: 25px;
       background: white;
@@ -105,56 +120,71 @@
       color: #64748b;
       font-size: 13px;
     }
-  </style></head><body>  <header>
+  </style>
+</head>
+
+<body>
+
+  <header>
     <h2>Chaser</h2>
     <button id="logoutBtn">Log Out</button>
-  </header>  <main><div class="welcome">
-  <h1>Welcome, <span id="ownerName">User</span>!</h1>
-  <p>Here's an overview of your invoice collection.</p>
-</div>
+  </header>
 
-<div class="stats">
-  <div class="card">
-    <p>Total Invoices</p>
-    <h2 id="totalInvoices">0</h2>
-  </div>
+  <main>
 
-  <div class="card">
-    <p>Paid Invoices</p>
-    <h2 id="paidInvoices">0</h2>
-  </div>
+    <div class="welcome">
+      <h1>Welcome, <span id="ownerName">User</span>!</h1>
+      <p>Here's an overview of your invoice collection.</p>
+    </div>
 
-  <div class="card">
-    <p>Unpaid Invoices</p>
-    <h2 id="unpaidInvoices">0</h2>
-  </div>
+    <div class="stats">
 
-  <div class="card">
-    <p>Outstanding Balance</p>
-    <h2 id="outstandingBalance">$0.00</h2>
-  </div>
-</div>
+      <div class="card">
+        <p>Total Invoices</p>
+        <h2 id="totalInvoices">0</h2>
+      </div>
 
-<div class="section">
-  <h2>Your Workspace</h2>
-  <p>Manage your invoices and keep track of customer payments in one place.</p>
+      <div class="card">
+        <p>Paid Invoices</p>
+        <h2 id="paidInvoices">0</h2>
+      </div>
 
-  <div class="actions">
-    <a href="create-invoice.html" class="action-card">
-      <h3>＋ Create Invoice</h3>
-      <p>Create and save a new customer invoice.</p>
-    </a>
+      <div class="card">
+        <p>Unpaid Invoices</p>
+        <h2 id="unpaidInvoices">0</h2>
+      </div>
 
-    <a href="invoices.html" class="action-card">
-      <h3>▤ View Invoices</h3>
-      <p>View and manage all your invoices.</p>
-    </a>
-  </div>
+      <div class="card">
+        <p>Outstanding Balance</p>
+        <h2 id="outstandingBalance">0.00</h2>
+      </div>
 
-  <p id="status">Loading your account...</p>
-</div>
+    </div>
 
-  </main>  <script type="module">
+    <div class="section">
+      <h2>Your Workspace</h2>
+      <p>Manage your invoices and keep track of customer payments in one place.</p>
+
+      <div class="actions">
+
+        <a href="create-invoice.html" class="action-card">
+          <h3>＋ Create Invoice</h3>
+          <p>Create and save a new customer invoice.</p>
+        </a>
+
+        <a href="invoices.html" class="action-card">
+          <h3>▤ View Invoices</h3>
+          <p>View and manage all your invoices.</p>
+        </a>
+
+      </div>
+
+      <p id="status">Loading your account...</p>
+    </div>
+
+  </main>
+
+  <script type="module">
     import { auth, db } from "./firebase.js";
 
     import {
@@ -164,12 +194,109 @@
 
     import {
       doc,
-      getDoc
+      getDoc,
+      collection,
+      query,
+      where,
+      getDocs
     } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
 
     const ownerName = document.getElementById("ownerName");
     const status = document.getElementById("status");
     const logoutBtn = document.getElementById("logoutBtn");
+
+    const totalInvoices = document.getElementById("totalInvoices");
+    const paidInvoices = document.getElementById("paidInvoices");
+    const unpaidInvoices = document.getElementById("unpaidInvoices");
+    const outstandingBalance = document.getElementById("outstandingBalance");
+
+    function formatCurrency(amount, currency) {
+      const code = currency || "USD";
+
+      try {
+        return new Intl.NumberFormat("en", {
+          style: "currency",
+          currency: code
+        }).format(amount);
+      } catch (error) {
+        return `${code} ${amount.toFixed(2)}`;
+      }
+    }
+
+    async function loadDashboard(user) {
+      // Load user details
+      const userRef = doc(db, "users", user.uid);
+      const userSnap = await getDoc(userRef);
+
+      if (userSnap.exists()) {
+        ownerName.textContent =
+          userSnap.data().name || user.displayName || "User";
+      } else {
+        ownerName.textContent = user.displayName || "User";
+      }
+
+      // Get only this user's invoices
+      const invoicesRef = collection(db, "invoices");
+
+      const invoicesQuery = query(
+        invoicesRef,
+        where("ownerUid", "==", user.uid)
+      );
+
+      const snapshot = await getDocs(invoicesQuery);
+
+      let total = 0;
+      let paid = 0;
+      let unpaid = 0;
+
+      // Keep balances separate by currency
+      const balances = {};
+
+      snapshot.forEach((invoiceDoc) => {
+        const invoice = invoiceDoc.data();
+
+        total++;
+
+        const invoiceStatus = String(invoice.status || "unpaid")
+          .toLowerCase();
+
+        if (invoiceStatus === "paid") {
+          paid++;
+        } else {
+          unpaid++;
+
+          const currency = invoice.currency || "USD";
+          const amount = Number(invoice.amount) || 0;
+
+          balances[currency] = (balances[currency] || 0) + amount;
+        }
+      });
+
+      // Update dashboard cards
+      totalInvoices.textContent = total;
+      paidInvoices.textContent = paid;
+      unpaidInvoices.textContent = unpaid;
+
+      // Display each currency separately
+      const currencyEntries = Object.entries(balances)
+        .filter(([currency, amount]) => amount > 0);
+
+      if (currencyEntries.length === 0) {
+        outstandingBalance.textContent = "No outstanding balance";
+      } else {
+        outstandingBalance.innerHTML = "";
+
+        currencyEntries.forEach(([currency, amount]) => {
+          const line = document.createElement("span");
+          line.className = "balance-line";
+          line.textContent = formatCurrency(amount, currency);
+
+          outstandingBalance.appendChild(line);
+        });
+      }
+
+      status.textContent = "Your account and invoices are connected successfully.";
+    }
 
     onAuthStateChanged(auth, async (user) => {
       if (!user) {
@@ -178,21 +305,10 @@
       }
 
       try {
-        const userRef = doc(db, "users", user.uid);
-        const userSnap = await getDoc(userRef);
-
-        if (userSnap.exists()) {
-          ownerName.textContent =
-            userSnap.data().name || user.displayName || "User";
-        } else {
-          ownerName.textContent = user.displayName || "User";
-        }
-
-        status.textContent = "Your account is connected successfully.";
-
+        await loadDashboard(user);
       } catch (error) {
-        status.textContent = "Could not load account details.";
-        console.error(error);
+        console.error("Dashboard error:", error);
+        status.textContent = "Could not load dashboard data. Please refresh the page.";
       }
     });
 
@@ -204,5 +320,7 @@
         alert("Logout failed. Please try again.");
       }
     });
-  </script></body>
+  </script>
+
+</body>
 </html>
