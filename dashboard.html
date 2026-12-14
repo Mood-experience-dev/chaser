@@ -190,11 +190,13 @@
           <h3>▤ View Invoices</h3>
           <p>View and manage all your invoices.</p>
         </a>
-        <a href="premium.html" class="action-card"
+        <a href="premium.html" class="action-card" id="premiumCard"
    style="background:#ecfdf5; border:1px solid #059669;">
-  <h3>✦ Upgrade to Premium</h3>
-  <p>Unlock PDF downloads, an ad-free experience and more.</p>
-        </a>
+  <h3 id="premiumTitle">✦ Upgrade to Premium</h3>
+  <p id="premiumDescription">
+    Unlock PDF downloads, an ad-free experience and more.
+  </p>
+</a>
       </div>
 
       <p id="status">Loading your account...</p>
@@ -221,6 +223,9 @@
 
     const ownerName = document.getElementById("ownerName");
     const planBadge = document.getElementById("planBadge");
+    const premiumCard = document.getElementById("premiumCard");
+const premiumTitle = document.getElementById("premiumTitle");
+const premiumDescription = document.getElementById("premiumDescription");
     const status = document.getElementById("status");
     const logoutBtn = document.getElementById("logoutBtn");
 
@@ -256,16 +261,30 @@ async function loadDashboard(user) {
     userData.name || user.displayName || "User";
 
   // Check Premium status
-  const isPremium = userData.plan === "premium";
+  const isPremium = String(userData.plan || "")
+  .trim()
+  .toLowerCase() === "premium";
 
   if (isPremium) {
     planBadge.textContent = "✦ PREMIUM PLAN";
     planBadge.style.background = "#dcfce7";
     planBadge.style.color = "#166534";
+    premiumTitle.textContent = "✦ Premium Active";
+premiumDescription.textContent =
+  "Your account has Premium access. Manage your subscription here.";
+
+premiumCard.style.background = "#dcfce7";
+premiumCard.style.border = "1px solid #16a34a";
   } else {
     planBadge.textContent = "FREE PLAN";
     planBadge.style.background = "#e0f2fe";
     planBadge.style.color = "#075985";
+    premiumTitle.textContent = "✦ Upgrade to Premium";
+premiumDescription.textContent =
+  "Unlock PDF downloads, an ad-free experience and more.";
+
+premiumCard.style.background = "#ecfdf5";
+premiumCard.style.border = "1px solid #059669";
   }
 
   // Get only this user's invoices
