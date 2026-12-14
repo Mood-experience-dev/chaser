@@ -1,0 +1,237 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Learn about Chaser, our mission to help freelancers and small businesses manage overdue invoices.">
+<meta name="theme-color" content="#EEF3F8">
+<title>About Us | Chaser</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Newsreader:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg:#EEF3F8;
+  --surface:#FFFFFF;
+  --ink:#14213D;
+  --muted:#4A5A78;
+  --line:#C9D4E3;
+  --paid:#0B7A55;
+}
+
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#0E1626;
+    --surface:#17223A;
+    --ink:#E8EEF8;
+    --muted:#9FB0CC;
+    --line:#2B3A58;
+    --paid:#5FD3A3;
+  }
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:18px/1.7 "Newsreader",Georgia,serif;
+}
+
+.wrap{
+  max-width:1000px;
+  margin:auto;
+  padding:0 22px;
+}
+
+nav{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:22px 0;
+  border-bottom:1px solid var(--line);
+}
+
+.logo{
+  font:700 25px "Bricolage Grotesque";
+  text-decoration:none;
+  color:var(--ink);
+}
+
+.logo span{color:var(--paid)}
+
+nav a.back{
+  font:500 15px "Bricolage Grotesque";
+  color:var(--ink);
+  text-decoration:none;
+}
+
+.hero{
+  padding:75px 0 55px;
+}
+
+.tag{
+  color:var(--paid);
+  font:700 14px "Bricolage Grotesque";
+  text-transform:uppercase;
+  letter-spacing:1px;
+}
+
+h1,h2,h3{
+  font-family:"Bricolage Grotesque",sans-serif;
+  line-height:1.15;
+}
+
+h1{
+  font-size:clamp(40px,7vw,64px);
+  max-width:750px;
+  margin:15px 0;
+}
+
+h2{
+  font-size:30px;
+  margin-bottom:15px;
+}
+
+p{color:var(--muted)}
+
+section{
+  padding:38px 0;
+  border-top:1px solid var(--line);
+}
+
+.card{
+  background:var(--surface);
+  padding:28px;
+  border:1px solid var(--line);
+  border-radius:16px;
+  margin-top:20px;
+}
+
+footer{
+  border-top:1px solid var(--line);
+  padding:30px 0;
+  margin-top:40px;
+  display:flex;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:15px;
+  font-size:15px;
+}
+
+footer a{
+  color:var(--muted);
+  text-decoration:none;
+  margin-right:15px;
+}
+
+footer a:hover{color:var(--paid)}
+
+@media(max-width:600px){
+  .hero{padding:48px 0 35px}
+  h2{font-size:25px}
+  .card{padding:20px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="wrap">
+
+<nav>
+  <a class="logo" href="index.html">Chaser<span>.</span></a>
+  <a class="back" href="index.html">← Back to Home</a>
+</nav>
+
+<header class="hero">
+  <span class="tag">About Chaser</span>
+  <h1>Helping people get paid without the awkward follow-ups.</h1>
+  <p>
+    Chaser is a product concept built around one simple idea:
+    getting paid should not mean spending your time chasing invoices.
+  </p>
+</header>
+
+<section>
+  <h2>Why We Started Chaser</h2>
+  <p>
+    Freelancers, independent professionals and small businesses
+    often spend valuable time following up on unpaid invoices.
+    Writing reminder emails, tracking payment dates and remembering
+    who owes what can become frustrating.
+  </p>
+  <p>
+    We believe people should spend less time worrying about late
+    payments and more time doing the work they love.
+  </p>
+</section>
+
+<section>
+  <h2>Our Mission</h2>
+  <div class="card">
+    <h3>Make payment follow-ups simpler.</h3>
+    <p>
+      Our mission is to make invoice management and payment
+      reminders easier, more organized and less stressful
+      for freelancers and small businesses.
+    </p>
+  </div>
+</section>
+
+<section>
+  <h2>What Chaser Is About</h2>
+
+  <div class="card">
+    <h3>Less Stress</h3>
+    <p>
+      Reduce the discomfort of asking clients about overdue payments.
+    </p>
+  </div>
+
+  <div class="card">
+    <h3>Better Organization</h3>
+    <p>
+      Keep invoice information and payment follow-ups organized.
+    </p>
+  </div>
+
+  <div class="card">
+    <h3>More Time for Your Work</h3>
+    <p>
+      Spend more time serving clients and growing your business.
+    </p>
+  </div>
+</section>
+
+<section>
+  <h2>Who We Serve</h2>
+  <p>
+    Chaser is being developed with freelancers, creative professionals,
+    consultants and small business owners in mind.
+  </p>
+</section>
+
+<section>
+  <h2>Our Commitment</h2>
+  <p>
+    We are committed to building a simple, useful and transparent
+    experience that respects the time and trust of our users.
+  </p>
+</section>
+
+<footer>
+  <span>© 2026 Chaser. All rights reserved.</span>
+  <div>
+    <a href="index.html">Home</a>
+    <a href="contact.html">Contact</a>
+    <a href="privacy.html">Privacy</a>
+  </div>
+</footer>
+
+</div>
+</body>
+</html>
