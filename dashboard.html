@@ -1,13 +1,9 @@
-
-<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html><html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#064e3b">
-  <title>Dashboard | Chaser</title>
-
-  <style>
+  <title>Dashboard | Chaser</title>  <style>
     * {
       box-sizing: border-box;
       margin: 0;
@@ -30,9 +26,7 @@
       gap: 12px;
     }
 
-    header h2 {
-      font-size: 22px;
-    }
+    header h2 { font-size: 22px; }
 
     #logoutBtn {
       background: white;
@@ -50,18 +44,9 @@
       padding: 25px 18px;
     }
 
-    .welcome {
-      margin-bottom: 25px;
-    }
-
-    .welcome h1 {
-      font-size: 25px;
-      margin-bottom: 8px;
-    }
-
-    .welcome p {
-      color: #64748b;
-    }
+    .welcome { margin-bottom: 25px; }
+    .welcome h1 { font-size: 25px; margin-bottom: 8px; }
+    .welcome p, .card p, .section p { color: #64748b; }
 
     .stats {
       display: grid;
@@ -76,16 +61,8 @@
       box-shadow: 0 3px 15px rgba(0,0,0,.04);
     }
 
-    .card p {
-      color: #64748b;
-      font-size: 14px;
-      margin-bottom: 12px;
-    }
-
-    .card h2 {
-      color: #064e3b;
-      font-size: 27px;
-    }
+    .card p { font-size: 14px; margin-bottom: 12px; }
+    .card h2 { color: #064e3b; font-size: 27px; }
 
     .section {
       margin-top: 25px;
@@ -94,75 +71,90 @@
       border-radius: 12px;
     }
 
-    .section h2 {
-      margin-bottom: 10px;
+    .section h2 { margin-bottom: 10px; }
+    .section p { line-height: 1.6; }
+
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-top: 18px;
     }
 
-    .section p {
-      color: #64748b;
-      line-height: 1.6;
+    .action-card {
+      display: block;
+      text-decoration: none;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 10px;
+      padding: 20px;
+      color: #064e3b;
+      transition: .2s;
     }
+
+    .action-card:hover {
+      background: #dcfce7;
+      transform: translateY(-2px);
+    }
+
+    .action-card h3 { margin-bottom: 8px; }
+    .action-card p { font-size: 14px; }
 
     #status {
       margin-top: 15px;
       color: #64748b;
       font-size: 13px;
     }
-  </style>
-</head>
-
-<body>
-
-  <header>
+  </style></head><body>  <header>
     <h2>Chaser</h2>
     <button id="logoutBtn">Log Out</button>
-  </header>
+  </header>  <main><div class="welcome">
+  <h1>Welcome, <span id="ownerName">User</span>!</h1>
+  <p>Here's an overview of your invoice collection.</p>
+</div>
 
-  <main>
+<div class="stats">
+  <div class="card">
+    <p>Total Invoices</p>
+    <h2 id="totalInvoices">0</h2>
+  </div>
 
-    <div class="welcome">
-      <h1>Welcome, <span id="ownerName">User</span>!</h1>
-      <p>Here's an overview of your invoice collection.</p>
-    </div>
+  <div class="card">
+    <p>Paid Invoices</p>
+    <h2 id="paidInvoices">0</h2>
+  </div>
 
-    <div class="stats">
+  <div class="card">
+    <p>Unpaid Invoices</p>
+    <h2 id="unpaidInvoices">0</h2>
+  </div>
 
-      <div class="card">
-        <p>Total Invoices</p>
-        <h2 id="totalInvoices">0</h2>
-      </div>
+  <div class="card">
+    <p>Outstanding Balance</p>
+    <h2 id="outstandingBalance">$0.00</h2>
+  </div>
+</div>
 
-      <div class="card">
-        <p>Paid Invoices</p>
-        <h2 id="paidInvoices">0</h2>
-      </div>
+<div class="section">
+  <h2>Your Workspace</h2>
+  <p>Manage your invoices and keep track of customer payments in one place.</p>
 
-      <div class="card">
-        <p>Unpaid Invoices</p>
-        <h2 id="unpaidInvoices">0</h2>
-      </div>
+  <div class="actions">
+    <a href="create-invoice.html" class="action-card">
+      <h3>＋ Create Invoice</h3>
+      <p>Create and save a new customer invoice.</p>
+    </a>
 
-      <div class="card">
-        <p>Outstanding Balance</p>
-        <h2 id="outstandingBalance">$0.00</h2>
-      </div>
+    <a href="invoices.html" class="action-card">
+      <h3>▤ View Invoices</h3>
+      <p>View and manage all your invoices.</p>
+    </a>
+  </div>
 
-    </div>
+  <p id="status">Loading your account...</p>
+</div>
 
-    <div class="section">
-      <h2>Your Workspace</h2>
-      <p>
-        Your Chaser workspace is ready. Invoice management
-        and automated reminders will appear here as we build
-        the next features.
-      </p>
-
-      <p id="status">Loading your account...</p>
-    </div>
-
-  </main>
-
-  <script type="module">
+  </main>  <script type="module">
     import { auth, db } from "./firebase.js";
 
     import {
@@ -180,7 +172,6 @@
     const logoutBtn = document.getElementById("logoutBtn");
 
     onAuthStateChanged(auth, async (user) => {
-
       if (!user) {
         window.location.replace("login.html");
         return;
@@ -213,7 +204,5 @@
         alert("Logout failed. Please try again.");
       }
     });
-  </script>
-
-</body>
+  </script></body>
 </html>
