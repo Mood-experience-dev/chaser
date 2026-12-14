@@ -1,0 +1,491 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta name="description" content="Practical guides for freelancers and small businesses on invoice reminders, late payments, and cash flow management.">
+
+  <meta name="keywords" content="invoice reminders, late payments, freelancers, cash flow, small business">
+
+  <title>Resources & Guides | Chaser</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700;800&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      background: #f5f8fc;
+      color: #14233b;
+      line-height: 1.7;
+    }
+
+    header {
+      background: white;
+      padding: 18px 7%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #e5eaf1;
+    }
+
+    .logo {
+      font-size: 25px;
+      font-weight: 800;
+      color: #14233b;
+      text-decoration: none;
+    }
+
+    nav {
+      display: flex;
+      gap: 22px;
+      flex-wrap: wrap;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: #526178;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    nav a:hover {
+      color: #16a078;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 85px 20px 65px;
+      background: #eaf3ff;
+    }
+
+    .tag {
+      color: #168b6b;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    h1 {
+      font-size: clamp(36px, 6vw, 58px);
+      line-height: 1.12;
+      max-width: 750px;
+      margin: 18px auto;
+    }
+
+    .hero p {
+      max-width: 620px;
+      margin: auto;
+      color: #64738a;
+      font-size: 17px;
+    }
+
+    main {
+      max-width: 1100px;
+      margin: auto;
+      padding: 65px 22px;
+    }
+
+    .section-heading {
+      font-size: 30px;
+      margin-bottom: 12px;
+    }
+
+    .intro {
+      color: #64738a;
+      margin-bottom: 35px;
+    }
+
+    .articles {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 25px;
+    }
+
+    article {
+      background: white;
+      border: 1px solid #e5eaf1;
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: 0 8px 25px rgba(20,35,59,.04);
+    }
+
+    .category {
+      color: #168b6b;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    article h2 {
+      font-size: 23px;
+      line-height: 1.3;
+      margin: 14px 0;
+    }
+
+    article p {
+      color: #64738a;
+      font-size: 15px;
+      margin-bottom: 18px;
+    }
+
+    .read-link {
+      color: #138d6b;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .read-link:hover {
+      text-decoration: underline;
+    }
+
+    .guide {
+      background: white;
+      padding: 35px;
+      border-radius: 18px;
+      margin-top: 45px;
+      border: 1px solid #e5eaf1;
+    }
+
+    .guide h2 {
+      font-size: 27px;
+      margin-bottom: 15px;
+    }
+
+    .guide h3 {
+      font-size: 20px;
+      margin: 25px 0 8px;
+    }
+
+    .guide p {
+      color: #526178;
+      margin-bottom: 14px;
+    }
+
+    .guide ul {
+      padding-left: 22px;
+      color: #526178;
+      margin-bottom: 15px;
+    }
+
+    .guide li {
+      margin-bottom: 8px;
+    }
+
+    footer {
+      background: #14233b;
+      color: white;
+      text-align: center;
+      padding: 35px 20px;
+      margin-top: 30px;
+    }
+
+    footer p {
+      color: #b9c6d8;
+      font-size: 14px;
+      margin: 8px 0;
+    }
+
+    footer a {
+      color: #a5e6d1;
+      text-decoration: none;
+      margin: 0 8px;
+      font-size: 14px;
+    }
+
+    @media(max-width: 600px) {
+      header {
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      nav {
+        justify-content: center;
+        gap: 13px;
+      }
+
+      .hero {
+        padding: 60px 20px;
+      }
+
+      .guide {
+        padding: 23px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <a href="index.html" class="logo">Chaser.</a>
+
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="about.html">About</a>
+    <a href="blog.html">Resources</a>
+    <a href="contact.html">Contact</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <span class="tag">Chaser Resources</span>
+
+  <h1>Get smarter about getting paid.</h1>
+
+  <p>
+    Practical advice for freelancers and small businesses
+    who want to manage invoices, follow up on payments,
+    and build healthier cash flow.
+  </p>
+</section>
+
+<main>
+
+  <h2 class="section-heading">Latest Guides</h2>
+
+  <p class="intro">
+    Explore practical guides to help you handle payments
+    with more confidence.
+  </p>
+
+  <div class="articles">
+
+    <article>
+      <span class="category">Invoice Management</span>
+
+      <h2>How to Write a Professional Invoice Reminder</h2>
+
+      <p>
+        Learn how to remind clients about unpaid invoices
+        while keeping your communication polite and professional.
+      </p>
+
+      <a href="#invoice-reminder" class="read-link">
+        Read the guide →
+      </a>
+    </article>
+
+    <article>
+      <span class="category">Small Business</span>
+
+      <h2>5 Ways to Reduce Late Payments</h2>
+
+      <p>
+        Discover practical steps that can help your business
+        reduce payment delays and improve its payment process.
+      </p>
+
+      <a href="#late-payments" class="read-link">
+        Read the guide →
+      </a>
+    </article>
+
+    <article>
+      <span class="category">Cash Flow</span>
+
+      <h2>Why Cash Flow Matters for Freelancers</h2>
+
+      <p>
+        Understand why tracking incoming payments and
+        planning expenses are important for independent workers.
+      </p>
+
+      <a href="#cash-flow" class="read-link">
+        Read the guide →
+      </a>
+    </article>
+
+  </div>
+
+  <section class="guide" id="invoice-reminder">
+
+    <span class="category">Invoice Management</span>
+
+    <h2>How to Write a Professional Invoice Reminder</h2>
+
+    <p>
+      An unpaid invoice does not always mean a client
+      refuses to pay. Sometimes an invoice is overlooked,
+      misplaced, or delayed because of an internal process.
+      A professional reminder can help bring it back to attention.
+    </p>
+
+    <h3>1. Use a clear subject line</h3>
+
+    <p>
+      Make your email easy to identify. Include the invoice
+      number and payment reminder in the subject line.
+    </p>
+
+    <h3>2. Be polite and direct</h3>
+
+    <p>
+      Start with a friendly greeting. Clearly explain that
+      the invoice remains unpaid and mention its due date.
+      Avoid aggressive or threatening language.
+    </p>
+
+    <h3>3. Include the important details</h3>
+
+    <ul>
+      <li>Invoice number.</li>
+      <li>Original invoice amount.</li>
+      <li>Payment due date.</li>
+      <li>Available payment instructions.</li>
+    </ul>
+
+    <h3>4. Make the next step clear</h3>
+
+    <p>
+      Ask the client to confirm when payment can be expected.
+      If possible, attach the original invoice again to make
+      the process easier.
+    </p>
+
+    <h3>Example reminder</h3>
+
+    <p>
+      Hello [Client Name],
+      <br><br>
+      I hope you are doing well. This is a friendly reminder
+      that invoice [Invoice Number] for [Amount] was due on
+      [Due Date].
+      <br><br>
+      Please let me know if payment has already been made
+      or if you need another copy of the invoice.
+      <br><br>
+      Thank you for your time.
+      <br>
+      Best regards,
+      <br>
+      [Your Name]
+    </p>
+
+  </section>
+
+  <section class="guide" id="late-payments">
+
+    <span class="category">Small Business</span>
+
+    <h2>5 Ways to Reduce Late Payments</h2>
+
+    <p>
+      Late payments can make it difficult for a small business
+      to plan expenses, pay suppliers, and manage daily operations.
+      A consistent payment process can help reduce avoidable delays.
+    </p>
+
+    <h3>1. Agree on payment terms early</h3>
+
+    <p>
+      Explain your payment deadline, accepted payment methods,
+      and any applicable late-payment conditions before starting work.
+    </p>
+
+    <h3>2. Send invoices promptly</h3>
+
+    <p>
+      Prepare and send invoices as soon as the agreed work
+      or delivery milestone is completed.
+    </p>
+
+    <h3>3. Make invoices easy to understand</h3>
+
+    <p>
+      Include a clear description of the service or product,
+      the amount due, invoice number, and payment instructions.
+    </p>
+
+    <h3>4. Follow up consistently</h3>
+
+    <p>
+      Create a simple schedule for checking unpaid invoices.
+      Send reminders before or after the due date when appropriate.
+    </p>
+
+    <h3>5. Keep accurate payment records</h3>
+
+    <p>
+      Record payments as they arrive and regularly review
+      outstanding balances. This helps you identify overdue
+      invoices and avoid unnecessary confusion.
+    </p>
+
+  </section>
+
+  <section class="guide" id="cash-flow">
+
+    <span class="category">Cash Flow</span>
+
+    <h2>Why Cash Flow Matters for Freelancers</h2>
+
+    <p>
+      Cash flow describes the movement of money into and out
+      of a business. For freelancers, it is especially important
+      because income may vary from one month to another.
+    </p>
+
+    <h3>Understand your expected income</h3>
+
+    <p>
+      Keep a record of completed projects, issued invoices,
+      expected payment dates, and outstanding balances.
+    </p>
+
+    <h3>Separate business and personal expenses</h3>
+
+    <p>
+      Keeping separate records makes it easier to understand
+      how much money your work generates and how much it costs
+      to operate.
+    </p>
+
+    <h3>Plan for irregular income</h3>
+
+    <p>
+      Avoid assuming that every invoice will be paid immediately.
+      Build a realistic budget around expected payment dates
+      and essential expenses.
+    </p>
+
+    <h3>Review your finances regularly</h3>
+
+    <p>
+      A weekly or monthly review can help you notice delayed
+      payments, unnecessary expenses, and upcoming financial
+      commitments.
+    </p>
+
+  </section>
+
+</main>
+
+<footer>
+  <h2>Chaser.</h2>
+
+  <p>Helping freelancers and small businesses manage payments.</p>
+
+  <p>
+    <a href="index.html">Home</a>
+    <a href="about.html">About</a>
+    <a href="contact.html">Contact</a>
+    <a href="privacy.html">Privacy</a>
+    <a href="terms.html">Terms</a>
+  </p>
+
+  <p>© 2026 Chaser. All rights reserved.</p>
+</footer>
+
+</body>
+</html>

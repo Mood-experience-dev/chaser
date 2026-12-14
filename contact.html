@@ -1,0 +1,133 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Contact Chaser for questions, feedback and support.">
+<title>Contact Us | Chaser</title>
+<style>
+:root {
+  --bg:#EEF3F8;
+  --surface:#FFFFFF;
+  --ink:#14213D;
+  --muted:#4A5A78;
+  --line:#C9D4E3;
+  --paid:#0B7A55;
+}
+@media(prefers-color-scheme:dark){
+:root{
+--bg:#0E1626;--surface:#17223A;
+--ink:#E8EEF8;--muted:#9FB0CC;
+--line:#2B3A58;--paid:#5FD3A3;
+}}
+*{box-sizing:border-box}
+body{
+margin:0;background:var(--bg);color:var(--ink);
+font:18px/1.7 Georgia,serif;
+}
+.wrap{max-width:850px;margin:auto;padding:0 22px}
+nav{
+display:flex;justify-content:space-between;
+align-items:center;padding:22px 0;
+border-bottom:1px solid var(--line);
+}
+.logo{
+font:bold 25px Arial;text-decoration:none;color:var(--ink)
+}
+.logo span{color:var(--paid)}
+nav a.back{color:var(--ink);text-decoration:none;font-size:15px}
+.hero{padding:65px 0 35px}
+.tag{color:var(--paid);font:bold 14px Arial;letter-spacing:1px}
+h1,h2{font-family:Arial,sans-serif;line-height:1.2}
+h1{font-size:clamp(38px,7vw,58px)}
+p{color:var(--muted)}
+.card{
+background:var(--surface);padding:25px;
+border:1px solid var(--line);border-radius:15px;
+margin:20px 0;
+}
+.contact{
+display:block;color:var(--paid);
+font-weight:bold;overflow-wrap:anywhere;
+}
+footer{
+border-top:1px solid var(--line);
+padding:30px 0;margin-top:50px;
+display:flex;justify-content:space-between;
+flex-wrap:wrap;gap:12px;font-size:14px;
+}
+footer a{color:var(--muted);text-decoration:none;margin-right:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<nav>
+<a class="logo" href="index.html">Chaser<span>.</span></a>
+<a class="back" href="index.html">← Back to Home</a>
+</nav>
+
+<header class="hero">
+<span class="tag">GET IN TOUCH</span>
+<h1>We'd love to hear from you.</h1>
+<p>
+Have a question, suggestion or feedback?
+We welcome your message.
+</p>
+</header>
+
+<section class="card">
+<h2>General Enquiries</h2>
+<p>
+For general questions about Chaser, product information
+or business enquiries, contact us by email.
+</p>
+<a class="contact" href="moodexperiencedev@gmail.com">
+moodexperiencedev@gmail.com
+</a>
+</section>
+
+<section class="card">
+<h2>Feedback & Suggestions</h2>
+<p>
+Your feedback helps us understand what freelancers
+and small businesses need from an invoice reminder tool.
+</p>
+<a class="contact" href="moodexperiencedev@gmail.com">
+Send us your feedback
+</a>
+</section>
+
+<section class="card">
+<h2>Support</h2>
+<p>
+For help or questions about using Chaser,
+please contact our support team by email.
+</p>
+<a class="contact" href="moodexperiencedev@gmail.com">
+Contact Support
+</a>
+</section>
+
+<section class="card">
+<h2>Business Information</h2>
+<p>
+Chaser is an independent product concept focused on
+simplifying invoice follow-ups for freelancers
+and small businesses.
+</p>
+</section>
+
+<footer>
+<span>© 2026 Chaser. All rights reserved.</span>
+<div>
+<a href="index.html">Home</a>
+<a href="about.html">About</a>
+<a href="privacy.html">Privacy</a>
+</div>
+</footer>
+
+</div>
+</body>
+</html>
