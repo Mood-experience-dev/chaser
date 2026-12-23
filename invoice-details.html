@@ -156,13 +156,14 @@
     let currentInvoice = null;
     let userIsPremium = false;
 
-    function formatCurrency(amount, currency) {
+    function formatCurrency(amount, currency, display = "symbol") {
       const code = currency || "USD";
 
       try {
         return new Intl.NumberFormat("en", {
           style: "currency",
-          currency: code
+          currency: code,
+          currencyDisplay: display
         }).format(Number(amount || 0));
       } catch (error) {
         return `${code} ${Number(amount || 0).toFixed(2)}`;
@@ -419,7 +420,7 @@ if (userIsPremium) {
 
         pdf.setFontSize(17);
         pdf.text(
-          formatCurrency(invoice.amount, invoice.currency),
+          formatCurrency(invoice.amount, invoice.currency, "code"),
           pageWidth - margin - 7,
           y + 20,
           { align: "right" }
